@@ -2,7 +2,7 @@
 
 Created by **ItsZoomi** (extended from upstream [letruxux/fluxer-rpc](https://github.com/letruxux/fluxer-rpc)).
 
-Automatic, 1-second local Rich Presence for **Fluxer** on any 64-bit Windows 10/11 PC — with a dark-themed **Windows GUI Installer & Control Panel**, **automatic status restore** on exit/shutdown/Fluxer close, and a **Wispbyte-hosted Emoji Uploader Bot** for game icons.
+Automatic, 1-second local Rich Presence for **Fluxer** on any 64-bit Windows 10/11 PC with a dark-themed **Windows GUI Installer & Control Panel**, **automatic status restore** on exit/shutdown/Fluxer close, and a **Wispbyte-hosted Emoji Uploader Bot** for game icons.
 
 ---
 
