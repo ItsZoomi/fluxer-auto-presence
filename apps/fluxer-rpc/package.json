@@ -1,0 +1,30 @@
+{
+  "name": "fluxer-rpc",
+  "author": "ItsZoomi",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  },
+  "version": "1.0.0",
+  "scripts": {
+    "start": "bun .",
+    "dev": "bun --watch . --dry",
+    "exe": "bun build . --compile --target=bun-windows-x64-baseline --define 'IS_WINDOWS=true' --minify --outfile dist/fluxer-rpc.exe && python scripts/patch.py dist/fluxer-rpc.exe",
+    "dev-exe": "bun build . --compile --target=bun-windows-x64-baseline --define 'IS_WINDOWS=true' --minify --outfile dist/fluxer-rpc.exe",
+    "env": "bun ./scripts/generate-default-env.ts --gen",
+    "env-gen": "bun ./scripts/generate-default-env.ts --write"
+  },
+  "peerDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@t3-oss/env-core": "^0.13.11",
+    "dotenv": "^17.4.2",
+    "ky": "^2.1.0",
+    "open": "^11.0.4",
+    "systray": "^1.0.5",
+    "zod": "^4.6.5"
+  }
+}

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FluxerRpcManager</RootNamespace>
+    <AssemblyName>FluxerRpcManager</AssemblyName>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Product>Fluxer Auto Presence</Product>
+    <Authors>ItsZoomi</Authors>
+    <Company>ItsZoomi</Company>
+    <Copyright>Copyright (c) 2026 ItsZoomi</Copyright>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\fluxer-rpc\assets\tray-icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>

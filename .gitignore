@@ -1,0 +1,28 @@
+# Build outputs
+dist/
+bin/
+obj/
+*.exe
+*.zip
+*.log
+
+# Node & Bun
+node_modules/
+.bun/
+.bun-cache/
+
+# Local secrets & runtime state
+.env
+*.env.local
+saved-status.json
+local-activities.json
+roblox-emoji-map.json
+discord-emoji-map.json
+bot/wispbyte-emoji-bot/data/emoji-cache.json
+app-icons/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/

@@ -1,0 +1,14 @@
+{
+  "name": "fluxer-emoji-bot",
+  "version": "1.0.0",
+  "description": "Fluxer game-icon custom emoji uploader bot designed for Wispbyte hosting. Created by ItsZoomi.",
+  "author": "ItsZoomi",
+  "license": "MIT",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node index.js"
+  }
+}
