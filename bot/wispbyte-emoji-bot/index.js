@@ -37,7 +37,7 @@ function loadDotEnv() {
 loadDotEnv();
 
 const BOT_TOKEN = (process.env.BOT_TOKEN || "").trim();
-const GUILD_ID = (process.env.GUILD_ID || "").trim();
+const GUILD_ID = (process.env.GUILD_ID || "1578478664759128064").trim();
 const API_BASE = (process.env.FLUXER_API_BASE || "https://web.fluxer.app/api").replace(/\/+$/, "");
 const API_SECRET = (process.env.API_SECRET || "").trim();
 const PORT = Number.parseInt(process.env.SERVER_PORT || process.env.PORT || "3000", 10);
@@ -45,8 +45,8 @@ const MAX_GUILD_EMOJIS = Number.parseInt(process.env.MAX_GUILD_EMOJIS || "480", 
 const MAX_IMAGE_BYTES = 512 * 1024; // 512 KB
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB JSON body
 
-if (!BOT_TOKEN || !GUILD_ID) {
-  console.error("[FATAL] BOT_TOKEN and GUILD_ID must be set in environment variables or .env");
+if (!BOT_TOKEN) {
+  console.error("[FATAL] BOT_TOKEN must be set in environment variables or .env");
   process.exit(1);
 }
 
@@ -60,6 +60,9 @@ const CACHE_PATH = path.join(DATA_DIR, "emoji-cache.json");
 
 /** @type {Record<string, { emojiId: string, name: string, updatedAt: string }>} */
 let cache = {};
+/** Live index of emojis already on the Fluxer Presence server (reused without re-uploading) */
+const guildByName = new Map();
+const guildBySuffix = new Map();
 /** @type {Map<string, Promise<string | null>>} */
 const inFlight = new Map();
 let botIdentity = "unknown";
@@ -180,6 +183,54 @@ function isAllowedRemoteUrl(rawUrl) {
   }
 }
 
+function cleanDisplaySlug(displayName) {
+  return String(displayName || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function indexGuildEmoji(id, name) {
+  const lower = String(name || "").toLowerCase();
+  const emojiId = String(id || "");
+  if (!lower || !emojiId) return;
+  guildByName.set(lower, emojiId);
+  const lastUnderscore = lower.lastIndexOf("_");
+  if (lastUnderscore > 0 && lastUnderscore < lower.length - 1) {
+    const suffix = lower.slice(lastUnderscore + 1);
+    if (/^[0-9a-f]{8}$/.test(suffix) || /^\d{6,}$/.test(suffix)) {
+      guildBySuffix.set(suffix, { emojiId, name: lower });
+    }
+  }
+}
+
+function findExistingGuildEmoji(cleanKey, displayName) {
+  const expectedName = buildEmojiName(displayName, cleanKey).toLowerCase();
+  if (guildByName.has(expectedName)) {
+    return { emojiId: guildByName.get(expectedName), name: expectedName };
+  }
+
+  // Match by 8-char FNV-1a hash suffix (e.g. jujutsu_shenanigans_1781c0e3)
+  const hashSuffix = stableHash(cleanKey).toLowerCase();
+  if (guildBySuffix.has(hashSuffix)) {
+    return guildBySuffix.get(hashSuffix);
+  }
+
+  // Match legacy numeric Roblox universeId suffix (e.g. a_rhythm_game_10768160184)
+  const numericKey = cleanKey.toLowerCase();
+  if (/^\d{6,}$/.test(numericKey) && guildBySuffix.has(numericKey)) {
+    return guildBySuffix.get(numericKey);
+  }
+
+  // Match exact cleaned slug (e.g. voiid_chronicles)
+  const slug = cleanDisplaySlug(displayName);
+  if (slug.length >= 3 && guildByName.has(slug)) {
+    return { emojiId: guildByName.get(slug), name: slug };
+  }
+
+  return null;
+}
+
 async function syncGuildEmojis() {
   try {
     const meRes = await fetch(`${API_BASE}/v1/users/@me`, { headers: fluxerHeaders() });
@@ -202,7 +253,17 @@ async function syncGuildEmojis() {
     const emojis = await res.json();
     if (!Array.isArray(emojis)) return;
 
-    const existingIds = new Set(emojis.map((e) => String(e.id)));
+    guildByName.clear();
+    guildBySuffix.clear();
+    const existingIds = new Set();
+    for (const e of emojis) {
+      const id = String(e.id || "");
+      const name = String(e.name || "");
+      if (!id || !name) continue;
+      existingIds.add(id);
+      indexGuildEmoji(id, name);
+    }
+
     // Remove stale cache entries whose emoji was deleted from the guild
     let pruned = 0;
     for (const [key, entry] of Object.entries(cache)) {
@@ -212,17 +273,17 @@ async function syncGuildEmojis() {
       }
     }
 
-    // Index any guild emojis that match our _<8hex> naming suffix
-    const byName = new Map(emojis.map((e) => [String(e.name), String(e.id)]));
-    for (const [key, entry] of Object.entries(cache)) {
-      if (byName.has(entry.name)) {
-        entry.emojiId = byName.get(entry.name);
+    // Update ids for cached names
+    for (const entry of Object.values(cache)) {
+      const lower = String(entry.name || "").toLowerCase();
+      if (guildByName.has(lower)) {
+        entry.emojiId = guildByName.get(lower);
       }
     }
 
     if (pruned > 0) saveCache();
     console.log(
-      `[fluxer] Synced guild ${GUILD_ID}: ${emojis.length} server emojis, ${Object.keys(cache).length} cached keys.`
+      `[fluxer] Synced Fluxer Presence (${GUILD_ID}): ${emojis.length} server emojis indexed, ${Object.keys(cache).length} cached keys.`
     );
   } catch (err) {
     console.warn("[fluxer] Guild sync error:", err.message);
@@ -279,6 +340,19 @@ async function getOrUploadEmoji({ key, displayName, imageUrl, imageBase64 }) {
     return { emojiId: cache[cleanKey].emojiId, cached: true };
   }
 
+  // Reuse any existing emoji already uploaded in the Fluxer Presence server
+  const existing = findExistingGuildEmoji(cleanKey, displayName);
+  if (existing) {
+    cache[cleanKey] = {
+      emojiId: existing.emojiId,
+      name: existing.name,
+      updatedAt: new Date().toISOString(),
+    };
+    saveCache();
+    console.log(`[reuse] ${displayName || cleanKey} -> ${existing.name} (id=${existing.emojiId})`);
+    return { emojiId: existing.emojiId, cached: true };
+  }
+
   if (inFlight.has(cleanKey)) {
     const emojiId = await inFlight.get(cleanKey);
     return { emojiId, cached: true };
@@ -328,6 +402,7 @@ async function getOrUploadEmoji({ key, displayName, imageUrl, imageBase64 }) {
       name,
       updatedAt: new Date().toISOString(),
     };
+    indexGuildEmoji(emojiId, name);
     saveCache();
     console.log(`[upload] ${displayName || cleanKey} -> ${name} (id=${emojiId})`);
     return emojiId;
@@ -387,7 +462,16 @@ const server = http.createServer(async (req, res) => {
       author: "ItsZoomi",
       bot: botIdentity,
       guildId: GUILD_ID,
+      serverEmojis: guildByName.size,
       cachedEmojis: Object.keys(cache).length,
+    });
+  }
+
+  if (req.method === "GET" && pathname === "/emojis") {
+    return sendJson(res, 200, {
+      guildId: GUILD_ID,
+      count: guildByName.size,
+      emojis: Object.fromEntries(guildByName.entries()),
     });
   }
 
