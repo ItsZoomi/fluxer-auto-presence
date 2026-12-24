@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Fluxer game-icon custom emoji uploader bot designed for Wispbyte hosting. Created by ItsZoomi.",
   "author": "ItsZoomi",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "main": "index.js",
   "engines": {
     "node": ">=18.0.0"
