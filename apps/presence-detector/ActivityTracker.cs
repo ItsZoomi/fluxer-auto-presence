@@ -211,7 +211,7 @@ internal sealed class ActivityTracker
             var steamGame = _steam.ResolveGame(path);
             if (steamGame is not null)
             {
-                AddGame(games, "name:" + steamGame, steamGame, process.Id);
+                AddGame(games, "name:" + steamGame, steamGame, process.Id, "Steam");
                 livePids.Add(process.Id);
                 if (dump) Console.WriteLine($"  steam    {process.Name} -> {steamGame}");
                 continue;
@@ -466,12 +466,13 @@ internal sealed class ActivityTracker
         return "Discord";
     }
 
-    private void AddGame(Dictionary<string, LocalActivity> games, string key, string displayName, uint pid)    {
+    private void AddGame(Dictionary<string, LocalActivity> games, string key, string displayName, uint pid, string? sourceApp = null)
+    {
         if (games.TryGetValue(key, out var existing))
         {
             // Keep the original start time, but follow a changing window title.
-            if (existing.Name != displayName)
-                games[key] = existing with { Name = displayName };
+            if (existing.Name != displayName || (sourceApp is not null && existing.SourceApp is null))
+                games[key] = existing with { Name = displayName, SourceApp = sourceApp ?? existing.SourceApp };
 
             return;
         }
@@ -480,6 +481,7 @@ internal sealed class ActivityTracker
         {
             Kind = "playing",
             Name = displayName,
+            SourceApp = sourceApp,
             StartedAt = MarkSeen("pid:" + pid),
         };
     }

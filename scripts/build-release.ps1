@@ -47,16 +47,13 @@ Copy-Item (Join-Path $distDir "bin-gui\FluxerRpcManager.exe") (Join-Path $stageD
 Copy-Item (Join-Path $distDir "bin-rpc\fluxer-rpc.exe") (Join-Path $stageDir "app\fluxer-rpc.exe") -Force
 Copy-Item (Join-Path $distDir "bin-detector\fluxer-presence-detector.exe") (Join-Path $stageDir "app\fluxer-presence-detector.exe") -Force
 
-$installBat = "@echo off`r`nstart `"`" `"%~dp0FluxerRpcManager.exe`"`r`n"
-[System.IO.File]::WriteAllText((Join-Path $stageDir "Install.bat"), $installBat, (New-Object System.Text.UTF8Encoding($false)))
-
 $readmeTxt = @"
 ============================================================
   Fluxer Auto Presence for Windows 10 / 11 — by ItsZoomi
 ============================================================
 
 1. Extract this entire ZIP folder first (do not run inside the ZIP).
-2. Double-click  FluxerRpcManager.exe  (or Install.bat).
+2. Double-click  FluxerRpcManager.exe
 3. Follow the built-in Setup & Account tab to enter & verify
    your Fluxer token, then click "Install / Save & Start".
 

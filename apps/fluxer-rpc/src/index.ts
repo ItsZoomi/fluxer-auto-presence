@@ -204,14 +204,29 @@ function buildLocalStatuses(local: LocalPresence): PossibleStatus[] {
       const name = (activity.name ?? "").trim();
       if (!name) continue;
 
-      const players = activity.players ?? 0;
-      const text = useTemplate(env.ROBLOX_TEXT, {
-        name,
-        creator: activity.creator ?? "Unknown",
-        players: players.toLocaleString("en-US"),
-        account: activity.account ?? "",
-        placeId: String(activity.placeId ?? ""),
-      });
+      const resolvedAccount = env.SHOW_ROBLOX_USERNAME
+        ? (env.ROBLOX_USERNAME.trim() || (activity.account ?? "").trim())
+        : "";
+
+      let text: string;
+      let emoji: string;
+
+      if (env.HIDE_ROBLOX_GAME) {
+        text = resolvedAccount ? `Playing Roblox · as ${resolvedAccount}` : "Playing Roblox";
+        emoji = env.ROBLOX_EMOJI;
+      } else {
+        const players = activity.players ?? 0;
+        text = useTemplate(env.ROBLOX_TEXT, {
+          name,
+          creator: activity.creator ?? "Unknown",
+          players: players.toLocaleString("en-US"),
+          account: resolvedAccount,
+          placeId: String(activity.placeId ?? ""),
+        })
+          .replace(/\s*·\s*as\s*$/i, "")
+          .trim();
+        emoji = activity.emojiId ?? env.ROBLOX_EMOJI;
+      }
 
       statuses.push({
         priority: env.ROBLOX_PRIORITY,
@@ -220,7 +235,7 @@ function buildLocalStatuses(local: LocalPresence): PossibleStatus[] {
           custom_status: {
             text: append(text, timePassedStr),
             // A snowflake is turned into a fluxer custom emoji by the api client.
-            emoji_name: activity.emojiId ?? env.ROBLOX_EMOJI,
+            emoji_name: emoji,
           },
         },
       });
@@ -357,20 +372,30 @@ function buildLocalStatuses(local: LocalPresence): PossibleStatus[] {
     const name = (activity.name ?? "").trim();
     if (!name) continue;
 
+    const isSteamGame =
+      typeof activity.sourceApp === "string" &&
+      activity.sourceApp.toLowerCase() === "steam";
+    const displayGameName = env.HIDE_STEAM_GAME && isSteamGame ? "Steam" : name;
+    const gameUser = env.GAME_USERNAME.trim();
+
+    let playingText = useTemplate(env.PLAYING_TEXT, {
+      name: displayGameName,
+      details: "",
+      state: "",
+      action: "Playing",
+      username: gameUser,
+    }).trim();
+
+    if (gameUser && !env.PLAYING_TEXT.includes("{{username}}")) {
+      playingText = `${playingText} · as ${gameUser}`;
+    }
+
     statuses.push({
       priority: env.PLAYING_PRIORITY,
       presence: {
         status: env.ACTIVITY_STATUS,
         custom_status: {
-          text: append(
-            useTemplate(env.PLAYING_TEXT, {
-              name,
-              details: "",
-              state: "",
-              action: "Playing",
-            }),
-            timePassedStr,
-          ),
+          text: append(playingText, timePassedStr),
           emoji_name: env.PLAYING_EMOJI,
         },
       },

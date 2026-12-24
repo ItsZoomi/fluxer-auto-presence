@@ -95,6 +95,11 @@ export const ENV_VAR_GROUPS: Record<string, string[]> = {
     "PAUSED",
     "RESTORE_STATUS_ON_EXIT",
     "RESTORE_ON_FLUXER_CLOSE",
+    "HIDE_ROBLOX_GAME",
+    "HIDE_STEAM_GAME",
+    "GAME_USERNAME",
+    "ROBLOX_USERNAME",
+    "SHOW_ROBLOX_USERNAME",
   ],
 };
 
@@ -330,5 +335,45 @@ export const envSchema = {
     .default(true)
     .describe(
       "if true, automatically restores your previous Fluxer status whenever the Fluxer app/tab is closed",
+    ),
+
+  HIDE_ROBLOX_GAME: z
+    .stringbool()
+    .optional()
+    .default(false)
+    .describe(
+      "if true, hides the specific Roblox game name and icon and only shows 'Playing Roblox'",
+    ),
+
+  HIDE_STEAM_GAME: z
+    .stringbool()
+    .optional()
+    .default(false)
+    .describe(
+      "if true, hides the specific Steam game name and only shows 'Playing Steam'",
+    ),
+
+  GAME_USERNAME: z
+    .string()
+    .optional()
+    .default("")
+    .describe(
+      "optional gaming / Steam username appended to playing statuses (e.g. 'Playing Counter-Strike 2 · as ItsZoomi')",
+    ),
+
+  ROBLOX_USERNAME: z
+    .string()
+    .optional()
+    .default("")
+    .describe(
+      "optional Roblox username override (leave blank to auto-detect from Roblox)",
+    ),
+
+  SHOW_ROBLOX_USERNAME: z
+    .stringbool()
+    .optional()
+    .default(true)
+    .describe(
+      "if false, omits '· as <username>' from your Roblox status",
     ),
 } as const;

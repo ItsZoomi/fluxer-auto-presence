@@ -15,6 +15,7 @@ Automatic, 1-second local Rich Presence for **Fluxer** on any 64-bit Windows 10/
   - **Music & Media** — reads Windows GSMTC (Spotify, VLC, browsers, foobar2000, Media Player, etc.).
   - **YouTube & Browsers** — detects YouTube videos (including background tabs) and active browsers.
   - **Coding Editors & IDEs** — VS Code, Visual Studio, JetBrains, Unity, dnSpy, Zed, Neovim, and more.
+  - **Privacy & Game Usernames** — optionally hide specific Roblox or Steam game titles (showing just `Playing Roblox` / `Playing Steam`) and display custom game/Roblox usernames (`· as <username>`).
 - **Automatic Status Restore**
   - Captures your original Fluxer status & custom status before making any changes.
   - Restores your previous status automatically when you:
@@ -35,7 +36,7 @@ Automatic, 1-second local Rich Presence for **Fluxer** on any 64-bit Windows 10/
 
 1. Download **`Fluxer-RPC-Windows.zip`** from the [Releases](../../releases) page.
 2. Extract the entire ZIP folder.
-3. Double-click **`FluxerRpcManager.exe`** (or `Install.bat`).
+3. Double-click **`FluxerRpcManager.exe`**.
 4. Follow the built-in **Setup & Account** tab to paste & verify your Fluxer token, then click **Install / Save & Start**.
 
 All files install cleanly to `%LOCALAPPDATA%\fluxer-rpc`.

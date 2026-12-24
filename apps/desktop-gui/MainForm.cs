@@ -33,6 +33,14 @@ internal sealed class MainForm : Form
     private TextBox _txtIdleText = null!;
     private TextBox _txtIdleEmoji = null!;
 
+    // Privacy & Games controls
+    private CheckBox _chkHideRobloxGame = null!;
+    private CheckBox _chkHideSteamGame = null!;
+    private CheckBox _chkShowRobloxUsername = null!;
+    private TextBox _txtRobloxUsername = null!;
+    private TextBox _txtGameUsername = null!;
+    private Label _lblPrivacyPreview = null!;
+
     // Emoji Bot & Overrides controls
     private TextBox _txtBotUrl = null!;
     private TextBox _txtBotSecret = null!;
@@ -134,15 +142,17 @@ internal sealed class MainForm : Form
 
         var tabDash = new TabPage("Dashboard") { BackColor = Theme.Bg };
         var tabSetup = new TabPage("Setup & Account") { BackColor = Theme.Bg };
+        var tabPrivacy = new TabPage("Privacy & Games") { BackColor = Theme.Bg };
         var tabBot = new TabPage("Emoji Bot & Overrides") { BackColor = Theme.Bg };
         var tabLogs = new TabPage("Logs & Uninstall") { BackColor = Theme.Bg };
 
         BuildDashboardTab(tabDash);
         BuildSetupTab(tabSetup);
+        BuildPrivacyTab(tabPrivacy);
         BuildBotTab(tabBot);
         BuildLogsTab(tabLogs);
 
-        _tabs.TabPages.AddRange(new[] { tabDash, tabSetup, tabBot, tabLogs });
+        _tabs.TabPages.AddRange(new[] { tabDash, tabSetup, tabPrivacy, tabBot, tabLogs });
 
         var container = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 8, 12, 12), BackColor = Theme.Bg };
         container.Controls.Add(_tabs);
@@ -345,6 +355,96 @@ internal sealed class MainForm : Form
         page.Controls.AddRange(new Control[] { cardGuide, cardAccount, btnSaveInstall, lblCredit });
     }
 
+    private void BuildPrivacyTab(TabPage page)
+    {
+        var cardHide = Theme.CreateCard(14, 14, 700, 145);
+        var lblHideTitle = Theme.CreateLabel("Hide Specific Game Names (Privacy Mode)", Theme.HeadingFont, Theme.AccentHover);
+        lblHideTitle.Location = new Point(14, 12);
+
+        _chkHideRobloxGame = new CheckBox
+        {
+            Text = "Hide Roblox game name & icon — just show 'Playing Roblox'",
+            Location = new Point(14, 44),
+            AutoSize = true,
+            ForeColor = Theme.TextPrimary,
+        };
+        _chkHideRobloxGame.CheckedChanged += (_, _) => UpdatePrivacyPreview();
+
+        _chkHideSteamGame = new CheckBox
+        {
+            Text = "Hide Steam game name — just show 'Playing Steam'",
+            Location = new Point(14, 74),
+            AutoSize = true,
+            ForeColor = Theme.TextPrimary,
+        };
+        _chkHideSteamGame.CheckedChanged += (_, _) => UpdatePrivacyPreview();
+
+        _chkShowRobloxUsername = new CheckBox
+        {
+            Text = "Show Roblox username ('· as <username>') in Roblox status",
+            Location = new Point(14, 104),
+            AutoSize = true,
+            ForeColor = Theme.TextPrimary,
+        };
+        _chkShowRobloxUsername.CheckedChanged += (_, _) => UpdatePrivacyPreview();
+
+        cardHide.Controls.AddRange(new Control[] { lblHideTitle, _chkHideRobloxGame, _chkHideSteamGame, _chkShowRobloxUsername });
+
+        var cardUsers = Theme.CreateCard(14, 172, 700, 155);
+        var lblUserTitle = Theme.CreateLabel("Custom Game Usernames", Theme.HeadingFont);
+        lblUserTitle.Location = new Point(14, 12);
+
+        var lblGameUser = Theme.CreateLabel("Steam / PC Game Username (shown as 'Playing <Game> · as <username>', leave empty to hide):", Theme.SmallFont, Theme.TextMuted);
+        lblGameUser.Location = new Point(14, 42);
+        _txtGameUsername = Theme.CreateTextBox(340);
+        _txtGameUsername.Location = new Point(14, 62);
+        _txtGameUsername.TextChanged += (_, _) => UpdatePrivacyPreview();
+
+        var lblRbxUser = Theme.CreateLabel("Roblox Username Override (leave empty to auto-detect your signed-in Roblox account):", Theme.SmallFont, Theme.TextMuted);
+        lblRbxUser.Location = new Point(14, 98);
+        _txtRobloxUsername = Theme.CreateTextBox(340);
+        _txtRobloxUsername.Location = new Point(14, 118);
+        _txtRobloxUsername.TextChanged += (_, _) => UpdatePrivacyPreview();
+
+        cardUsers.Controls.AddRange(new Control[] { lblUserTitle, lblGameUser, _txtGameUsername, lblRbxUser, _txtRobloxUsername });
+
+        var cardPreview = Theme.CreateCard(14, 340, 700, 74);
+        var lblPrevTitle = Theme.CreateLabel("Status Preview", Theme.SmallFont, Theme.TextMuted);
+        lblPrevTitle.Location = new Point(14, 10);
+        _lblPrivacyPreview = Theme.CreateLabel("", Theme.MonoFont, Theme.Success);
+        _lblPrivacyPreview.Location = new Point(14, 32);
+        cardPreview.Controls.AddRange(new Control[] { lblPrevTitle, _lblPrivacyPreview });
+
+        var btnSavePrivacy = Theme.CreateButton("Save Privacy & Username Settings", Theme.Accent, 260, 36);
+        btnSavePrivacy.Location = new Point(14, 428);
+        btnSavePrivacy.Click += async (_, _) => await SaveAndApplyAsync();
+
+        page.Controls.AddRange(new Control[] { cardHide, cardUsers, cardPreview, btnSavePrivacy });
+    }
+
+    private void UpdatePrivacyPreview()
+    {
+        var rbxUser = string.IsNullOrWhiteSpace(_txtRobloxUsername.Text) ? "YourRobloxName" : _txtRobloxUsername.Text.Trim();
+        var gameUser = _txtGameUsername.Text.Trim();
+
+        string rbxLine;
+        if (_chkHideRobloxGame.Checked)
+        {
+            rbxLine = _chkShowRobloxUsername.Checked ? $"Playing Roblox · as {rbxUser}" : "Playing Roblox";
+        }
+        else
+        {
+            rbxLine = _chkShowRobloxUsername.Checked
+                ? $"Roblox · Skywars · 420 playing · as {rbxUser}"
+                : "Roblox · Skywars · 420 playing";
+        }
+
+        var steamBase = _chkHideSteamGame.Checked ? "Playing Steam" : "Playing Counter-Strike 2";
+        var steamLine = string.IsNullOrWhiteSpace(gameUser) ? steamBase : $"{steamBase} · as {gameUser}";
+
+        _lblPrivacyPreview.Text = $"Roblox: {rbxLine}   |   Steam: {steamLine}";
+    }
+
     private void BuildBotTab(TabPage page)
     {
         var cardBot = Theme.CreateCard(14, 12, 700, 175);
@@ -478,6 +578,13 @@ internal sealed class MainForm : Form
         _txtIdleText.Text = env.DefaultStatusText;
         _txtIdleEmoji.Text = env.DefaultStatusEmoji;
 
+        _chkHideRobloxGame.Checked = env.HideRobloxGame;
+        _chkHideSteamGame.Checked = env.HideSteamGame;
+        _chkShowRobloxUsername.Checked = env.ShowRobloxUsername;
+        _txtRobloxUsername.Text = env.RobloxUsername;
+        _txtGameUsername.Text = env.GameUsername;
+        UpdatePrivacyPreview();
+
         var det = ConfigStore.LoadDetectorConfig();
         _txtBotUrl.Text = det.EmojiBotUrl;
         _txtBotSecret.Text = det.EmojiBotSecret;
@@ -576,6 +683,11 @@ internal sealed class MainForm : Form
         env.Token = token;
         env.RestoreStatusOnExit = _chkRestoreExit.Checked;
         env.RestoreOnFluxerClose = _chkRestoreFluxerClose.Checked;
+        env.HideRobloxGame = _chkHideRobloxGame.Checked;
+        env.HideSteamGame = _chkHideSteamGame.Checked;
+        env.ShowRobloxUsername = _chkShowRobloxUsername.Checked;
+        env.RobloxUsername = _txtRobloxUsername.Text.Trim();
+        env.GameUsername = _txtGameUsername.Text.Trim();
         env.OfflineActivityStatus = _cmbIdleStatus.SelectedItem?.ToString() ?? "idle";
         env.DefaultStatusText = _txtIdleText.Text.Trim();
         env.DefaultStatusEmoji = _txtIdleEmoji.Text.Trim();
@@ -722,7 +834,7 @@ internal sealed class MainForm : Form
         }
         catch { }
 
-        if (_tabs.SelectedIndex == 3) RefreshLogViewer();
+        if (_tabs.SelectedIndex == 4) RefreshLogViewer();
     }
 
     private void RefreshLogViewer()

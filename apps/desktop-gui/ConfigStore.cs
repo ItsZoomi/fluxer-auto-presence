@@ -11,6 +11,11 @@ internal sealed class EnvSettings
     public string DiscordId { get; set; } = string.Empty;
     public bool RestoreStatusOnExit { get; set; } = true;
     public bool RestoreOnFluxerClose { get; set; } = true;
+    public bool HideRobloxGame { get; set; } = false;
+    public bool HideSteamGame { get; set; } = false;
+    public string GameUsername { get; set; } = string.Empty;
+    public string RobloxUsername { get; set; } = string.Empty;
+    public bool ShowRobloxUsername { get; set; } = true;
     public string OfflineActivityStatus { get; set; } = "idle";
     public string DefaultStatusText { get; set; } = "afk";
     public string DefaultStatusEmoji { get; set; } = "\U0001F42C";
@@ -91,6 +96,11 @@ internal static class ConfigStore
                 case "DISCORD_ID": s.DiscordId = val; break;
                 case "RESTORE_STATUS_ON_EXIT": s.RestoreStatusOnExit = !val.Equals("false", StringComparison.OrdinalIgnoreCase); break;
                 case "RESTORE_ON_FLUXER_CLOSE": s.RestoreOnFluxerClose = !val.Equals("false", StringComparison.OrdinalIgnoreCase); break;
+                case "HIDE_ROBLOX_GAME": s.HideRobloxGame = val.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                case "HIDE_STEAM_GAME": s.HideSteamGame = val.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                case "GAME_USERNAME": s.GameUsername = val; break;
+                case "ROBLOX_USERNAME": s.RobloxUsername = val; break;
+                case "SHOW_ROBLOX_USERNAME": s.ShowRobloxUsername = !val.Equals("false", StringComparison.OrdinalIgnoreCase); break;
                 case "OFFLINE_ACTIVITY_STATUS": if (!string.IsNullOrWhiteSpace(val)) s.OfflineActivityStatus = val; break;
                 case "DEFAULT_STATUS_TEXT": s.DefaultStatusText = val; break;
                 case "DEFAULT_STATUS_EMOJI": if (!string.IsNullOrWhiteSpace(val)) s.DefaultStatusEmoji = val; break;
@@ -126,6 +136,13 @@ LOCAL_CODING_TEXT=Coding in {{name}}
 # ---- status restore ----
 RESTORE_STATUS_ON_EXIT={{{(s.RestoreStatusOnExit ? "true" : "false")}}}
 RESTORE_ON_FLUXER_CLOSE={{{(s.RestoreOnFluxerClose ? "true" : "false")}}}
+
+# ---- privacy & game usernames ----
+HIDE_ROBLOX_GAME={{{(s.HideRobloxGame ? "true" : "false")}}}
+HIDE_STEAM_GAME={{{(s.HideSteamGame ? "true" : "false")}}}
+GAME_USERNAME={{{s.GameUsername.Trim()}}}
+ROBLOX_USERNAME={{{s.RobloxUsername.Trim()}}}
+SHOW_ROBLOX_USERNAME={{{(s.ShowRobloxUsername ? "true" : "false")}}}
 
 # ---- timing ----
 TIMER_UPDATE_INTERVAL_SECONDS=1
